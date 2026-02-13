@@ -124,7 +124,7 @@ public class Player : MonoBehaviour
 
 ### Allman Style Braces
 
-Braces always go on a **new line**, aligned with the parent statement.
+Braces always go on a **new line**, aligned with the parent statement. Every script always ends with a blank line.
 
 ```csharp
 // Good — Allman style
