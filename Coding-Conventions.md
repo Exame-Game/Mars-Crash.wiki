@@ -294,71 +294,358 @@ public class Pickup : MonoBehaviour
 
 ---
 
-## Full Example
+## 4. Ordering
 
-A complete script following all conventions:
+### File-Level Order
+
+Organize top-level declarations in the following order within a file:
+
+1. `using` statements
+2. Namespace
+3. Enums
+4. Interfaces
+5. Main class (one `MonoBehaviour` per file, filename must match)
+6. Helper structs / classes
 
 ```csharp
 using UnityEngine;
+using System;
 
-public class Projectile : MonoBehaviour
+namespace MarsGame
 {
-    [SerializeField] private float _speed;
-    [SerializeField] private float _lifetime;
+    // 1. Enums
+    public enum GameState
+    {
+        MainMenu,
+        Playing,
+        Paused,
+        GameOver
+    }
+
+    [Flags]
+    public enum DamageType
+    {
+        None    = 0,
+        Fire    = 1,
+        Ice     = 2,
+        Poison  = 4,
+    }
+
+    // 2. Interfaces
+    public interface IDamageable
+    {
+        void TakeDamage(float amount);
+    }
+
+    // 3. Main class
+    public class Enemy : MonoBehaviour
+    {
+        // ...
+    }
+
+    // 4. Helper structs / classes
+    [Serializable]
+    public struct EnemyStats
+    {
+        public int Health;
+        public float MoveSpeed;
+    }
+}
+```
+
+### Class Member Order
+
+Organize members inside a class in the following order:
+
+1. **Fields**
+2. **Properties**
+3. **Events / Delegates**
+4. **Unity Lifecycle Methods**
+5. **Public Methods**
+6. **Private Methods**
+7. **Nested Types** (classes, structs, enums)
+
+```csharp
+public class PlayerCombat : MonoBehaviour
+{
+    // ── 1. Fields ──────────────────────────────────
+    private const float k_AttackCooldown = 0.5f;
+
+    private static int s_TotalAttacks;
+
+    [SerializeField] private float _attackRange;
     [SerializeField] private int _damage;
-    [SerializeField] private LayerMask _hitLayers;
+    [SerializeField] private LayerMask _enemyLayers;
 
-    private const float k_MinSpeed = 1f;
+    private float _lastAttackTime;
+    private bool _isAttacking;
 
-    private static int s_ActiveProjectileCount;
+    // ── 2. Properties ──────────────────────────────
+    public bool CanAttack => Time.time - _lastAttackTime > k_AttackCooldown;
 
-    private bool _hasHit;
-    private float _spawnTime;
-    private Rigidbody _rigidbody;
+    // ── 3. Events ──────────────────────────────────
+    public event Action<int> DamageDealt;
 
+    // ── 4. Unity Lifecycle Methods ─────────────────
     private void Awake()
     {
-        _rigidbody = GetComponent<Rigidbody>();
-        _spawnTime = Time.time;
-        s_ActiveProjectileCount++;
+        _lastAttackTime = -k_AttackCooldown;
     }
 
     private void Update()
     {
-        if (_hasHit)
+        if (!_isAttacking)
             return;
 
-        if (Time.time - _spawnTime > _lifetime)
-            Destroy(gameObject);
+        PerformAttack();
+    }
+
+    // ── 5. Public Methods ──────────────────────────
+    public void StartAttack()
+    {
+        if (!CanAttack)
+            return;
+
+        _isAttacking = true;
+    }
+
+    // ── 6. Private Methods ─────────────────────────
+    private void PerformAttack()
+    {
+        _lastAttackTime = Time.time;
+        _isAttacking = false;
+        s_TotalAttacks++;
+        DamageDealt?.Invoke(_damage);
+    }
+}
+```
+
+### Field Order
+
+Within the fields group, order by type, then by access level:
+
+1. Constants (`const`)
+2. Static fields (`static`)
+3. Serialized fields (`[SerializeField]`)
+4. Private fields
+
+Within each of these, order by access level: `public` → `internal` → `protected` → `private`.
+
+```csharp
+// 1. Constants
+public const float k_MaxSpeed = 20f;
+private const float k_Gravity = -9.81f;
+
+// 2. Statics
+public static int s_PlayerCount;
+private static Player s_ActivePlayer;
+
+// 3. Serialized fields
+[SerializeField] private float _moveSpeed;
+[SerializeField] private float _jumpForce;
+[SerializeField] private Transform _groundCheck;
+
+// 4. Private fields
+private Rigidbody _rigidbody;
+private bool _isGrounded;
+private float _currentSpeed;
+```
+
+### Unity Lifecycle Method Order
+
+Order Unity lifecycle methods to match their **execution order**:
+
+| Order | Method | Phase |
+| ----- | ------ | ----- |
+| 1 | `Awake` | Initialization |
+| 2 | `OnEnable` | Initialization |
+| 3 | `Start` | Initialization |
+| 4 | `FixedUpdate` | Physics |
+| 5 | `OnTriggerXXX` / `OnCollisionXXX` | Physics |
+| 6 | `Update` | Game Logic |
+| 7 | `LateUpdate` | Game Logic |
+| 8 | `OnDisable` | Teardown |
+| 9 | `OnDestroy` | Teardown |
+
+```csharp
+public class PlayerMovement : MonoBehaviour
+{
+    [SerializeField] private float _speed;
+
+    private Rigidbody _rigidbody;
+    private Vector3 _input;
+
+    private void Awake()
+    {
+        _rigidbody = GetComponent<Rigidbody>();
+    }
+
+    private void OnEnable()
+    {
+        GameEvents.Paused += OnGamePaused;
+    }
+
+    private void Start()
+    {
+        transform.position = SpawnManager.GetSpawnPoint();
     }
 
     private void FixedUpdate()
     {
-        if (_hasHit)
-            return;
-
-        _rigidbody.linearVelocity = transform.forward * Mathf.Max(_speed, k_MinSpeed);
+        _rigidbody.linearVelocity = _input * _speed;
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void Update()
     {
-        if (_hasHit)
-            return;
+        _input = new Vector3(Input.GetAxis("Horizontal"), 0f, Input.GetAxis("Vertical"));
+    }
 
-        if ((_hitLayers & (1 << collision.gameObject.layer)) == 0)
-            return;
+    private void LateUpdate()
+    {
+        DebugDisplay.ShowSpeed(_rigidbody.linearVelocity.magnitude);
+    }
 
-        _hasHit = true;
-
-        if (collision.gameObject.TryGetComponent(out IDamageable target))
-            target.TakeDamage(_damage);
-
-        Destroy(gameObject);
+    private void OnDisable()
+    {
+        GameEvents.Paused -= OnGamePaused;
     }
 
     private void OnDestroy()
     {
-        s_ActiveProjectileCount--;
+        // Cleanup
+    }
+
+    private void OnGamePaused()
+    {
+        _rigidbody.linearVelocity = Vector3.zero;
+    }
+}
+```
+
+---
+
+## Full Example
+
+A complete script following all conventions including ordering:
+
+```csharp
+using UnityEngine;
+using System;
+
+namespace MarsGame
+{
+    // ── Enums ──────────────────────────────────────
+    public enum ProjectileType
+    {
+        Standard,
+        Explosive,
+        Homing
+    }
+
+    // ── Interfaces ─────────────────────────────────
+    public interface IDamageable
+    {
+        void TakeDamage(int amount);
+    }
+
+    // ── Main Class ─────────────────────────────────
+    public class Projectile : MonoBehaviour
+    {
+        // ── Fields: Constants ──────────────────────
+        private const float k_MinSpeed = 1f;
+
+        // ── Fields: Statics ────────────────────────
+        private static int s_ActiveCount;
+
+        // ── Fields: Serialized ─────────────────────
+        [SerializeField] private ProjectileType _type;
+        [SerializeField] private float _speed;
+        [SerializeField] private float _lifetime;
+        [SerializeField] private int _damage;
+        [SerializeField] private LayerMask _hitLayers;
+
+        // ── Fields: Private ────────────────────────
+        private bool _hasHit;
+        private float _spawnTime;
+        private Rigidbody _rigidbody;
+
+        // ── Properties ─────────────────────────────
+        public static int ActiveCount => s_ActiveCount;
+        public bool HasHit => _hasHit;
+
+        // ── Events ─────────────────────────────────
+        public event Action<int> DamageDealt;
+
+        // ── Unity Lifecycle: Initialization ────────
+        private void Awake()
+        {
+            _rigidbody = GetComponent<Rigidbody>();
+            _spawnTime = Time.time;
+            s_ActiveCount++;
+        }
+
+        // ── Unity Lifecycle: Physics ───────────────
+        private void FixedUpdate()
+        {
+            if (_hasHit)
+                return;
+
+            _rigidbody.linearVelocity = transform.forward * Mathf.Max(_speed, k_MinSpeed);
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (_hasHit)
+                return;
+
+            if ((_hitLayers & (1 << collision.gameObject.layer)) == 0)
+                return;
+
+            _hasHit = true;
+            ApplyDamage(collision.gameObject);
+            Destroy(gameObject);
+        }
+
+        // ── Unity Lifecycle: Game Logic ────────────
+        private void Update()
+        {
+            if (_hasHit)
+                return;
+
+            if (Time.time - _spawnTime > _lifetime)
+                Destroy(gameObject);
+        }
+
+        // ── Unity Lifecycle: Teardown ──────────────
+        private void OnDestroy()
+        {
+            s_ActiveCount--;
+        }
+
+        // ── Public Methods ─────────────────────────
+        public void Redirect(Vector3 newDirection)
+        {
+            transform.forward = newDirection.normalized;
+        }
+
+        // ── Private Methods ────────────────────────
+        private void ApplyDamage(GameObject target)
+        {
+            if (!target.TryGetComponent(out IDamageable damageable))
+                return;
+
+            damageable.TakeDamage(_damage);
+            DamageDealt?.Invoke(_damage);
+        }
+    }
+
+    // ── Helper Structs / Classes ───────────────────
+    [Serializable]
+    public struct ProjectileData
+    {
+        public ProjectileType Type;
+        public float Speed;
+        public int Damage;
     }
 }
 ```
