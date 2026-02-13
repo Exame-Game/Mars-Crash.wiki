@@ -418,33 +418,48 @@ public class PlayerCombat : MonoBehaviour
 
 ### Field Order
 
-Within the fields group, order by type, then by access level:
-
-1. Constants (`const`)
-2. Static fields (`static`)
-3. Serialized fields (`[SerializeField]`)
+Within the fields group, order by category:
+1. Constants (const)
+2. Static fields (static)
+3. Serialized fields ([SerializeField])
 4. Private fields
 
-Within each of these, order by access level: `public` → `internal` → `protected` → `private`.
+Within each category, order by access level: public -> internal -> protected -> private.
 
+Within each access level, order by Data Type in the following descending order:
+1. Classes (e.g., Rigidbody, Transform, BasePlayerMovement)
+2. Vectors (e.g., Vector3, Vector2)
+3. bool
+4. int
+5. float
+6. double
+7. char
+8. string
+
+Example:
 ```csharp
-// 1. Constants
-public const float k_MaxSpeed = 20f;
-private const float k_Gravity = -9.81f;
+    // 1. Constants
+    public const float k_MaxSpeed = 20f;
+    private const float k_Gravity = -9.81f;
 
-// 2. Statics
-public static int s_PlayerCount;
-private static Player s_ActivePlayer;
+    // 2. Statics
+    public static int s_PlayerCount;
+    private static Player s_ActivePlayer;
 
-// 3. Serialized fields
-[SerializeField] private float _moveSpeed;
-[SerializeField] private float _jumpForce;
-[SerializeField] private Transform _groundCheck;
+    // 3. Serialized fields
+    [SerializeField] private Rigidbody _rigidbody;
+    [SerializeField] private Vector3 _spawnPoint;
+    [SerializeField] private bool _useGravity;
+    [SerializeField] private int _maxHealth;
+    [SerializeField] private float _moveSpeed;
 
-// 4. Private fields
-private Rigidbody _rigidbody;
-private bool _isGrounded;
-private float _currentSpeed;
+    // 4. Private fields
+    private BasePlayerMovement _movementScript;
+    private Vector2 _inputVector;
+    private bool _isGrounded;
+    private int _currentHealth;
+    private float _currentSpeed;
+    private string _playerName;
 ```
 
 ### Unity Lifecycle Method Order
