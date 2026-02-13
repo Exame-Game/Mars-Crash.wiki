@@ -27,7 +27,7 @@ Gebruik de zijbalk of de onderstaande links om door de documentatie te bladeren:
 | --- |
 * **[Functioneel Ontwerp](./Functioneel-Ontwerp):** De eisen van de gebruiker en de belangrijkste features (MoSCoW).
 * **[Technisch Ontwerp](./Technisch-Ontwerp):** De architectuur van de code, klassediagrammen en technische keuzes.
-* **[Code Conventions](./Code-Conventions):** De afgesproken conventions voor Unity, C# en Git.
+* **[Code Conventions](https://github.com/Exame-Game/Mars-Crash/wiki/Coding-Conventions):** De afgesproken conventions voor Unity, C# en Git.
 
 | Kwaliteit &  Resultaat| 
 | --- |
