@@ -16,7 +16,7 @@ Gebruik de zijbalk of de onderstaande links om door de documentatie te bladeren:
 
 | Ontwikkeling & Proces| 
 | --- |
-* **[Agile Planning](./Agile-Planning):** Hoe de taken zijn verdeeld en welke sprints we hebben doorlopen.
+* **[Agile Planning](https://github.com/Exame-Game/Mars-Crash/blob/develop/WIki_References/20260213_121103.jpg):** Hoe de taken zijn verdeeld en welke sprints we hebben doorlopen.
 * **[Gitflow](./Gitflow):** Onze regels voor versiebeheer en samenwerking via GitHub.
 * **[Pipeline](./Pipeline):** Informatie over de geautomatiseerde builds en tests (CI/CD).
 * **[Notulen](./Notulen):** Verslagen van vergaderingen en belangrijke beslissingen.
