@@ -111,9 +111,7 @@ public class Player : MonoBehaviour
     public Vector3 CalculateTrajectory()
     {
         for (int i = 0; i < 10; i++)
-        {
             float t = i / 10f;
-        }
 
         return Vector3.zero;
     }
@@ -135,9 +133,7 @@ public class EnemyAI : MonoBehaviour
     public void Patrol()
     {
         if (_hasTarget)
-        {
             Chase();
-        }
     }
 }
 
