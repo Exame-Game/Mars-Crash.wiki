@@ -13,3 +13,8 @@ Technical documentation of the system architecture.
 
 ## Features
 * **[Node Graph]()**
+* **[Beweging / Pathfinding]()**
+* **[Interactable Systeem]()**
+* **[UI / Menus]()**
+* **[Audio]()**
+* **[Utils]()**
