@@ -10,3 +10,6 @@ Technical documentation of the system architecture.
 * ScriptableObjects: Used for data-driven design (e.g., Item data).
 * Namespaces: Used to prevent class name conflicts.
 * Singleton Pattern: Used sparingly for global managers (e.g., Game Manager).
+
+## Features
+* **[Node Graph]()**
