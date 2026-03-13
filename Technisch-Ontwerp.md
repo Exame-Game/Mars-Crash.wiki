@@ -12,7 +12,7 @@ Technical documentation of the system architecture.
 * Singleton Pattern: Used sparingly for global managers (e.g., Game Manager).
 
 ## Features
-* **[Node Graph]()**
+* **[Node Graph](https://github.com/Exame-Game/Mars-Crash/wiki/Node-Graph)**
 * **[Beweging / Pathfinding]()**
 * **[Interactable Systeem]()**
 * **[UI / Menus]()**
