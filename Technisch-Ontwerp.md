@@ -8,7 +8,6 @@ Technical documentation of the system architecture.
 
 ## Technical Choices
 * Struct: Used for ease of use in editor.
-* Namespaces: Used to prevent class name conflicts.
 * Singleton Pattern: Used sparingly for global managers (e.g., Game Manager).
 
 ## Features
