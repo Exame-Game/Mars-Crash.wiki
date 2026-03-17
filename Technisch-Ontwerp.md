@@ -7,7 +7,7 @@ Technical documentation of the system architecture.
 * Communication between systems is handled via Events to maintain loose coupling.
 
 ## Technical Choices
-* ScriptableObjects: Used for data-driven design (e.g., Item data).
+* Struct: Used for ease of use in editor.
 * Namespaces: Used to prevent class name conflicts.
 * Singleton Pattern: Used sparingly for global managers (e.g., Game Manager).
 
